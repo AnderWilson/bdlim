@@ -354,9 +354,6 @@ bdlim1 <- function(
     nthin = nthin,
     REmodel = REmodel,
     family = "gaussian",
-    nits = nits,
-    nburn = nburn,
-    nthin = nthin,
     call = match.call()
   )
 

@@ -361,9 +361,6 @@ bdlim1_logistic <- function(
     nthin = nthin,
     REmodel = REmodel,
     family = "binomial",
-    nits = nits,
-    nburn = nburn,
-    nthin = nthin,
     call = match.call()
   )
 

@@ -129,7 +129,6 @@ bdlim4 <- function(
       nthin = nthin,
       progress = progress
     )
-    message("postprocessing")
   }
 
   # parallel - Gaussian
@@ -240,7 +239,6 @@ bdlim4 <- function(
       nthin = nthin,
       progress = progress
     )
-    message("postprocessing")
   }
 
   # parallel - logistic
@@ -252,7 +250,7 @@ bdlim4 <- function(
     clusterExport(
       cl,
       varlist = c(
-        "bdlim1",
+        "bdlim1_logistic",
         "y",
         "exposure",
         "covars",
@@ -284,7 +282,6 @@ bdlim4 <- function(
     names(out) <- c("fit_bw", "fit_b", "fit_w", "fit_n")
   }
 
-  message("postprocessing")
 
   # likelihood comparison
   out$loglik <- data.frame(
