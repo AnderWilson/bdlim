@@ -13,7 +13,7 @@
 #' @param family Family of model to be used. Supported options are "gaussian" for a normal/Gaussian linear model and "binomial" for a logistic model.
 #' @param progress Logical indicating if a progress bar should be shown during MCMC iterations for each model. Default is TRUE. Ignored when parallel = TRUE.
 #'
-#' @importFrom parallel makeCluster stopCluster clusterExport parLapply detectCores
+#' @importFrom parallel makeCluster stopCluster clusterExport parLapply detectCores clusterSetRNGStream
 #'
 #' @return A list of results from each different pattern of modification and model comparison metrics
 #' @export
@@ -141,6 +141,11 @@ bdlim4 <- function(
     cl <- makeCluster(min(detectCores(), 4))
     # stop the cluster when bdlim4 exits, including on error
     on.exit(stopCluster(cl), add = TRUE)
+    # seed worker RNG streams from the session RNG so set.seed() makes
+    # parallel fits reproducible. The seed is drawn before the call because
+    # clusterSetRNGStream() restores the session RNG state on exit.
+    worker_seed <- sample.int(.Machine$integer.max, 1)
+    clusterSetRNGStream(cl, worker_seed)
     clusterExport(
       cl,
       varlist = c(
@@ -247,6 +252,11 @@ bdlim4 <- function(
     cl <- makeCluster(min(detectCores(), 4))
     # stop the cluster when bdlim4 exits, including on error
     on.exit(stopCluster(cl), add = TRUE)
+    # seed worker RNG streams from the session RNG so set.seed() makes
+    # parallel fits reproducible. The seed is drawn before the call because
+    # clusterSetRNGStream() restores the session RNG state on exit.
+    worker_seed <- sample.int(.Machine$integer.max, 1)
+    clusterSetRNGStream(cl, worker_seed)
     clusterExport(
       cl,
       varlist = c(
