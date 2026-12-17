@@ -22,7 +22,7 @@ print.summary.bdlim4 <- function(x, ...) {
   cat("WAIC is ", x$WAIC[1, bestmodel], ".", sep = "")
 
   cat(
-    "\n\nUse `plot()` on the summary.bdlim4 object to view estimated distributed lag functions. The `dlfun` object in the summary object contains estimates of the lag functions."
+    "\n\nUse `plot()` on the summary.bdlim4 object to view estimated distributed lag functions. The `dlfun` object in the summary object contains estimates of the lag functions.\n"
   )
 
   invisible(x)
@@ -47,7 +47,7 @@ print.summary.bdlim1 <- function(x, ...) {
   cat("WAIC is ", x$WAIC, ".", sep = "")
 
   cat(
-    "\n\nUse `plot()` on the summary.bdlim1 object to view estimated distributed lag functions. The `dlfun` object in the summary object contains estimates of the lag functions."
+    "\n\nUse `plot()` on the summary.bdlim1 object to view estimated distributed lag functions. The `dlfun` object in the summary object contains estimates of the lag functions.\n"
   )
 
   invisible(x)
