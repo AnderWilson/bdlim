@@ -286,12 +286,12 @@ bdlim1_logistic <- function(
     ))
 
     if (i %in% iter_keep) {
-      ll_all_keep[, which(iter_keep == i)] <- sum(dbinom(
+      ll_all_keep[, which(iter_keep == i)] <- dbinom(
         y,
         1,
         1 / (1 + exp(-pred_mean_model_scale)),
         log = TRUE
-      ))
+      )
     }
 
     # update progress bar

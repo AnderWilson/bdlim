@@ -10,6 +10,8 @@ Bug fixes:
 
 4) For binomial models, `pr_gr0` in summaries is now the posterior probability that the odds ratio is greater than 1. 
 
+5) Fix WAIC for `bdlim1_logistic()` and `bdlim4(family = "binomial")`. Binomial WAIC comparisons from earlier versions should be rerun.
+
 
 
 # bdlim 0.5.0
