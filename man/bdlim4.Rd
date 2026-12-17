@@ -15,7 +15,8 @@ bdlim4(
   nburn = round(nits/2),
   nthin = 1,
   parallel = FALSE,
-  family = "gaussian"
+  family = "gaussian",
+  progress = TRUE
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ bdlim4(
 \item{parallel}{Logical to use parallel computing for 4 models. If TRUE then the min of 4 and number of cores available will be used.}
 
 \item{family}{Family of model to be used. Supported options are "gaussian" for a normal/Gaussian linear model and "binomial" for a logistic model.}
+
+\item{progress}{Logical indicating if a progress bar should be shown during MCMC iterations for each model. Default is TRUE. Ignored when parallel = TRUE.}
 }
 \value{
 A list of results from each different pattern of modification and model compassion metrics

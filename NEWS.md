@@ -4,6 +4,8 @@ Bug fixes:
 
 1) `bdlim1()`, `bdlim1_logistic()` and `bdlim4()` have bug fixes to handle missing data in the outcome, exposures, covariates or `id`. This avoids situations where the model previous failed. It accounts for unused levels in `group` and includes more checks of inputs.
 
+2) Fix bug in progress bar display.
+
 
 # bdlim 0.5.0
 

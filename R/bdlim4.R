@@ -11,6 +11,7 @@
 #' @param nthin Thinning factors for the MCMC. This is only used for WAIC in this function but is passed to summary and plot functions and used there.
 #' @param parallel Logical to use parallel computing for 4 models. If TRUE then the min of 4 and number of cores available will be used.
 #' @param family Family of model to be used. Supported options are "gaussian" for a normal/Gaussian linear model and "binomial" for a logistic model.
+#' @param progress Logical indicating if a progress bar should be shown during MCMC iterations for each model. Default is TRUE. Ignored when parallel = TRUE.
 #'
 #' @importFrom parallel makeCluster stopCluster clusterExport parLapply detectCores
 #'
@@ -30,7 +31,8 @@ bdlim4 <- function(
   nburn = round(nits / 2),
   nthin = 1,
   parallel = FALSE,
-  family = "gaussian"
+  family = "gaussian",
+  progress = TRUE
 ) {
   # make sure group is a factor variable
   # this is redundant with bdlim1 but makes the error message clearer to place here also
@@ -62,7 +64,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("fitting b\n")
     out$fit_b <- bdlim1(
@@ -76,7 +79,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("fitting w\n")
     out$fit_w <- bdlim1(
@@ -90,7 +94,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("fitting n\n")
     out$fit_n <- bdlim1(
@@ -104,7 +109,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("postprocessing")
   }
@@ -145,7 +151,8 @@ bdlim4 <- function(
         df = df,
         nits = nits,
         nburn = nburn,
-        nthin = nthin
+        nthin = nthin,
+        progress = FALSE
       )
     })
     stopCluster(cl)
@@ -167,7 +174,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("fitting b\n")
     out$fit_b <- bdlim1_logistic(
@@ -181,7 +189,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("fitting w\n")
     out$fit_w <- bdlim1_logistic(
@@ -195,7 +204,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("fitting n\n")
     out$fit_n <- bdlim1_logistic(
@@ -209,7 +219,8 @@ bdlim4 <- function(
       df = df,
       nits = nits,
       nburn = nburn,
-      nthin = nthin
+      nthin = nthin,
+      progress = progress
     )
     message("postprocessing")
   }
@@ -246,7 +257,8 @@ bdlim4 <- function(
         df = df,
         nits = nits,
         nburn = nburn,
-        nthin = nthin
+        nthin = nthin,
+        progress = FALSE
       )
     })
     stopCluster(cl)

@@ -197,7 +197,7 @@ bdlim1_logistic <- function(
   # initiate progress bar
   if (progress) {
     message(
-      "Start MCMC for bdlim1 with w_free=",
+      "Start MCMC for bdlim1_logistic with w_free=",
       w_free,
       " and b_free=",
       b_free,
@@ -271,23 +271,6 @@ bdlim1_logistic <- function(
 
       # update theta (w and design are already updated)
       theta[j, ] <- theta_prop
-
-      # update progress bar
-      if (progress) {
-        setTxtProgressBar(progress_bar, value = i)
-      }
-    } # end MCMC loop
-
-    # close progress bar
-    if (progress) {
-      close(progress_bar)
-      message(
-        "End MCMC for bdlim1 with w_free=",
-        w_free,
-        " and b_free=",
-        b_free,
-        "."
-      )
     }
 
     # save values
@@ -310,6 +293,23 @@ bdlim1_logistic <- function(
         log = TRUE
       ))
     }
+
+    # update progress bar
+    if (progress) {
+      setTxtProgressBar(progress_bar, value = i)
+    }
+  } # end MCMC loop
+
+  # close progress bar
+  if (progress) {
+    close(progress_bar)
+    message(
+      "End MCMC for bdlim1_logistic with w_free=",
+      w_free,
+      " and b_free=",
+      b_free,
+      "."
+    )
   }
 
   # format
