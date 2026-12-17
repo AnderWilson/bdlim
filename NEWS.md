@@ -1,3 +1,10 @@
+# bdlim 0.5.1
+
+Bug fixes:
+
+1) `bdlim1()`, `bdlim1_logistic()` and `bdlim4()` have bug fixes to handle missing data in the outcome, exposures, covariates or `id`. This avoids situations where the model previous failed. It accounts for unused levels in `group` and includes more checks of inputs.
+
+
 # bdlim 0.5.0
 
 Minor updates to allow for summary and plot.summary functions to work with bdlim1 objects. Now the bdlim1 model can be run to fit a single modification pattern and the same summary and plot functions apply.

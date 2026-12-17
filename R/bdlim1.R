@@ -66,7 +66,15 @@ bdlim1 <- function(
   # sort by group to make help with MCMC.
   # remove observations with missing values
   # drop unused levels
-  alldata <- droplevels(na.omit(cbind(y, group, covars, exposure)), group)
+  alldata <- cbind(y, group, covars, exposure)
+  # carry id through na.omit so the random effect design stays aligned
+  if (!is.null(id)) {
+    if (!is.factor(id)) {
+      stop("id must be a factor variable.")
+    }
+    alldata$.bdlim_id <- id
+  }
+  alldata <- droplevels(na.omit(alldata))
   if (length(y) > nrow(alldata)) {
     warning(
       "Dropped ",
@@ -76,12 +84,16 @@ bdlim1 <- function(
     )
   }
 
-  if (length(levels(group)) != length(levels(alldata$group))) {
+  # compare to levels used in the input so pre-existing unused levels do not trigger this
+  if (nlevels(droplevels(group)) != nlevels(alldata$group)) {
     warning("Removing rows with missing values removed a level in the group")
   }
 
   # ADD random effect matrix here
   if (!is.null(id)) {
+    # id for rows kept after removing missing values
+    id <- droplevels(alldata$.bdlim_id)
+    alldata$.bdlim_id <- NULL
     RE <- model.matrix(~ id - 1)
     RElocation <- 1:ncol(RE)
     REmodel <- TRUE
