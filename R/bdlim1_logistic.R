@@ -35,6 +35,12 @@ bdlim1_logistic <- function(
   nthin = 1,
   progress = TRUE
 ) {
+  # make sure MCMC settings are valid
+  check_mcmc_args(nits, nburn, nthin)
+
+  # make sure outcome is binary
+  check_binary_outcome(y)
+
   # make sure group is a factor variable
   if (!is.factor(group)) {
     stop("group must be a factor variable.")

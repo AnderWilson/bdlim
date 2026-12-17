@@ -34,6 +34,9 @@ bdlim4 <- function(
   family = "gaussian",
   progress = TRUE
 ) {
+  # make sure MCMC settings are valid
+  check_mcmc_args(nits, nburn, nthin)
+
   # make sure group is a factor variable
   # this is redundant with bdlim1 but makes the error message clearer to place here also
   if (!is.factor(group)) {
@@ -45,6 +48,20 @@ bdlim4 <- function(
     if (!is.factor(id)) {
       stop("id must be a factor variable.")
     }
+  }
+
+  # make sure family is supported (case insensitive)
+  if (
+    !is.character(family) ||
+      length(family) != 1 ||
+      !(tolower(family) %in% c("gaussian", "binomial"))
+  ) {
+    stop('family must be "gaussian" or "binomial".')
+  }
+
+  # make sure outcome is binary for logistic models
+  if (tolower(family) == "binomial") {
+    check_binary_outcome(y)
   }
 
   # fit each model
@@ -123,6 +140,8 @@ bdlim4 <- function(
       " cores.\n"
     )
     cl <- makeCluster(min(detectCores(), 4))
+    # stop the cluster when bdlim4 exits, including on error
+    on.exit(stopCluster(cl), add = TRUE)
     clusterExport(
       cl,
       varlist = c(
@@ -155,7 +174,6 @@ bdlim4 <- function(
         progress = FALSE
       )
     })
-    stopCluster(cl)
     names(out) <- c("fit_bw", "fit_b", "fit_w", "fit_n")
   }
 
@@ -229,6 +247,8 @@ bdlim4 <- function(
   if (parallel & toupper(family) == "BINOMIAL") {
     message("fitting models in parallel with", min(detectCores(), 4), "cores\n")
     cl <- makeCluster(min(detectCores(), 4))
+    # stop the cluster when bdlim4 exits, including on error
+    on.exit(stopCluster(cl), add = TRUE)
     clusterExport(
       cl,
       varlist = c(
@@ -261,7 +281,6 @@ bdlim4 <- function(
         progress = FALSE
       )
     })
-    stopCluster(cl)
     names(out) <- c("fit_bw", "fit_b", "fit_w", "fit_n")
   }
 

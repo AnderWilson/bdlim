@@ -36,6 +36,9 @@ bdlim1 <- function(
   nthin = 1,
   progress = TRUE
 ) {
+  # make sure MCMC settings are valid
+  check_mcmc_args(nits, nburn, nthin)
+
   # make sure group is a factor variable
   if (!is.factor(group)) {
     stop("group must be a factor variable.")
