@@ -156,7 +156,8 @@ bdlim1_logistic <- function(
 
   # design matrix for weighted exposures
   if (b_free) {
-    Edesign <- design[, 1:n_groups]
+    # group indicator columns come after any random effect columns
+    Edesign <- design[, nRE + 1:n_groups]
     colnames(Edesign) <- paste0("E", names_groups)
   } else {
     Edesign <- matrix(1, n, 1)
@@ -172,7 +173,7 @@ bdlim1_logistic <- function(
   w_group_ids <- list()
   if (w_free) {
     for (j in 1:n_groups) {
-      w_group_ids[[j]] <- which(design[, j] == 1)
+      w_group_ids[[j]] <- which(design[, nRE + j] == 1)
     }
   } else {
     w_group_ids[[1]] <- 1:n
@@ -314,7 +315,10 @@ bdlim1_logistic <- function(
 
   # format
   colnames(regcoef_keep) <- colnames(design)
-  colnames(regcoef_keep)[1:n_groups] <- paste0("intercept", names_groups)
+  colnames(regcoef_keep)[nRE + 1:n_groups] <- paste0(
+    "intercept",
+    names_groups
+  )
   colnames(w_keep) <- paste0(
     "w_",
     rep(names_groups, each = n_times),

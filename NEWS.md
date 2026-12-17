@@ -12,6 +12,8 @@ Bug fixes:
 
 5) Fix WAIC for `bdlim1_logistic()` and `bdlim4(family = "binomial")`. Binomial WAIC comparisons from earlier versions should be rerun.
 
+6) Fix models with a random intercept (`id`) and group-specific effects or weight functions (patterns bw, b and w). Previously versions confused group membership and random effect indicator variables in the design matrix.
+
 
 
 # bdlim 0.5.0
