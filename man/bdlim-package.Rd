@@ -33,5 +33,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Ander Wilson \email{ander.wilson@colostate.edu} (\href{https://orcid.org/0000-0003-4774-3883}{ORCID})
 
+Authors:
+\itemize{
+  \item Ander Wilson \email{ander.wilson@colostate.edu} (\href{https://orcid.org/0000-0003-4774-3883}{ORCID})
+}
+
 }
 \keyword{internal}

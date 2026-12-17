@@ -12,8 +12,8 @@ License: GPL (>= 3)
 Encoding: UTF-8
 Imports: LaplacesDemon, ggplot2, parallel, BayesLogit
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 BugReports: https://github.com/anderwilson/bdlim/issues/
 URL: https://anderwilson.github.io/bdlim/, https://github.com/AnderWilson/bdlim/
 Depends: R (>= 2.10)
 LazyData: true
+Config/roxygen2/version: 8.0.0
