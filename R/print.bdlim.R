@@ -22,7 +22,7 @@ print.bdlim4 <- function(x, ...) {
   print(waic)
 
   cat(
-    "\nNote: Model probabilities tend to favor more complex models compared to WAIC. It is recomended to use model probabilities for selecting the modification pattern and WAIC to compare degrees of freedom for the weight function."
+    "\nNote: Model probabilities tend to favor more complex models compared to WAIC. It is recommended to use model probabilities for selecting the modification pattern and WAIC to compare degrees of freedom for the weight function."
   )
 }
 

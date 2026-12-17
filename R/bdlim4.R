@@ -15,7 +15,7 @@
 #'
 #' @importFrom parallel makeCluster stopCluster clusterExport parLapply detectCores
 #'
-#' @return A list of results from each different pattern of modification and model compassion metrics
+#' @return A list of results from each different pattern of modification and model comparison metrics
 #' @export
 #'
 #' @example inst/examples/bdlim_example.R

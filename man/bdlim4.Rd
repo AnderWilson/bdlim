@@ -45,7 +45,7 @@ bdlim4(
 \item{progress}{Logical indicating if a progress bar should be shown during MCMC iterations for each model. Default is TRUE. Ignored when parallel = TRUE.}
 }
 \value{
-A list of results from each different pattern of modification and model compassion metrics
+A list of results from each different pattern of modification and model comparison metrics
 }
 \description{
 Fit the BDLIM model with all 4 patterns of modification
