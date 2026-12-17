@@ -10,7 +10,7 @@ fit_sex <- bdlim1(
   w_free = TRUE,
   b_free = TRUE,
   df = 5,
-  nits = 5000
+  nits = 800 # use more iterations (e.g., nits = 10000) in practice
 )
 
 # show model fit results
@@ -37,7 +37,7 @@ fit_onegroup <- bdlim1(
   w_free = FALSE,
   b_free = FALSE,
   df = 5,
-  nits = 5000
+  nits = 800 # use more iterations (e.g., nits = 10000) in practice
 )
 
 # show model fit results

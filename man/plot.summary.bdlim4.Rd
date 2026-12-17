@@ -28,7 +28,7 @@ fit_sex <- bdlim4(
                                       "EstMonthConcept","EstYearConcept")],
   group = as.factor(sbd_bdlim$ChildSex),
   df = 5,
-  nits = 5000,
+  nits = 800, # use more iterations (e.g., nits = 10000) in practice
   parallel = FALSE
 )
 
