@@ -43,6 +43,15 @@ bdlim4 <- function(
     stop("group must be a factor variable.")
   }
 
+  # bdlim4 includes patterns with group-specific effects, so needs 2+ groups
+  if (length(unique(group[!is.na(group)])) < 2) {
+    stop(
+      "bdlim4 requires at least 2 groups. For a single group, use bdlim1() ",
+      "(or bdlim1_logistic() for binomial outcomes) with w_free = FALSE and ",
+      "b_free = FALSE."
+    )
+  }
+
   # make sure id is factor
   if (!is.null(id)) {
     if (!is.factor(id)) {

@@ -90,7 +90,8 @@ bdlim1_logistic <- function(
   }
 
   # compare to levels used in the input so pre-existing unused levels do not trigger this
-  if (nlevels(droplevels(group)) != nlevels(alldata$group)) {
+  # (group is numeric, not a factor, in the single group case)
+  if (is.factor(group) && nlevels(droplevels(group)) != nlevels(alldata$group)) {
     warning("Removing rows with missing values removed a level in the group")
   }
 
