@@ -6,6 +6,11 @@ Bug fixes:
 
 2) Fix bug in progress bar display.
 
+3) `summary()` now works on `bdlim1_logistic()` fits.
+
+4) For binomial models, `pr_gr0` in summaries is now the posterior probability that the odds ratio is greater than 1. 
+
+
 
 # bdlim 0.5.0
 

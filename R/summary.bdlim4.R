@@ -6,7 +6,7 @@
 #'
 #' @importFrom stats median quantile
 #'
-#' @return An object of class summary.bdlim4.
+#' @return An object of class summary.bdlim4. Column pr_gr0 is the posterior probability that the parameter is greater than 0 on the model scale. For binomial models, estimates are reported as odds ratios and pr_gr0 is the posterior probability that the odds ratio is greater than 1.
 #' @export
 #'
 #' @example inst/examples/summary_example.R
@@ -29,6 +29,10 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
   # limit to selected model
   object <- object[[paste0("fit_", model)]]
 
+  # keep model-scale draws so pr_gr0 is the probability the effect is
+  # positive on the model scale (log OR > 0, i.e. OR > 1, for binomial)
+  object_raw <- object
+
   #OR scale for binomial
   if (object$family == "binomial") {
     object$ce <- lapply(object$ce, exp)
@@ -44,7 +48,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
     sd = sapply(object$ce, function(x) sd(x[iter_keep])),
     q2.5 = sapply(object$ce, function(x) quantile(x[iter_keep], 0.025)),
     q97.5 = sapply(object$ce, function(x) quantile(x[iter_keep], 0.975)),
-    pr_gr0 = sapply(object$ce, function(x) mean(x[iter_keep] > 0))
+    pr_gr0 = sapply(object_raw$ce, function(x) mean(x[iter_keep] > 0))
   )
   row.names(ce) <- NULL
   out$cumulative <- ce
@@ -64,7 +68,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
     q97.5 = c(sapply(object$dlfun, function(x) {
       apply(x[iter_keep, ], 2, quantile, 0.975)
     })),
-    pr_gr0 = c(sapply(object$dlfun, function(x) {
+    pr_gr0 = c(sapply(object_raw$dlfun, function(x) {
       apply(x[iter_keep, ] > 0, 2, mean)
     }))
   )
@@ -80,7 +84,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
     sd = apply(object$regcoef, 2, function(x) sd(x[iter_keep])),
     q2.5 = apply(object$regcoef, 2, function(x) quantile(x[iter_keep], 0.025)),
     q97.5 = apply(object$regcoef, 2, function(x) quantile(x[iter_keep], 0.975)),
-    pr_gr0 = apply(object$regcoef, 2, function(x) mean(x[iter_keep] > 0))
+    pr_gr0 = apply(object_raw$regcoef, 2, function(x) mean(x[iter_keep] > 0))
   )
   row.names(regcoef) <- NULL
   out$regcoef <- regcoef
@@ -133,7 +137,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
 #'
 #' @importFrom stats median quantile
 #'
-#' @return An object of class summary.bdlim1.
+#' @return An object of class summary.bdlim1. Column pr_gr0 is the posterior probability that the parameter is greater than 0 on the model scale. For binomial models, estimates are reported as odds ratios and pr_gr0 is the posterior probability that the odds ratio is greater than 1.
 #' @export
 #'
 
@@ -142,10 +146,14 @@ summary.bdlim1 <- function(object, ...) {
 
   out <- list(WAIC = object$WAIC$WAIC, call = object$call)
 
+  # keep model-scale draws so pr_gr0 is the probability the effect is
+  # positive on the model scale (log OR > 0, i.e. OR > 1, for binomial)
+  object_raw <- object
+
   #OR scale for binomial
   if (object$family == "binomial") {
-    object$ce <- exp(object$ce)
-    object$dlfun <- exp(object$dlfun)
+    object$ce <- lapply(object$ce, exp)
+    object$dlfun <- lapply(object$dlfun, exp)
     object$regcoef <- exp(object$regcoef)
   }
 
@@ -157,7 +165,7 @@ summary.bdlim1 <- function(object, ...) {
     sd = sapply(object$ce, function(x) sd(x[iter_keep])),
     q2.5 = sapply(object$ce, function(x) quantile(x[iter_keep], 0.025)),
     q97.5 = sapply(object$ce, function(x) quantile(x[iter_keep], 0.975)),
-    pr_gr0 = sapply(object$ce, function(x) mean(x[iter_keep] > 0))
+    pr_gr0 = sapply(object_raw$ce, function(x) mean(x[iter_keep] > 0))
   )
   row.names(ce) <- NULL
   out$cumulative <- ce
@@ -177,7 +185,7 @@ summary.bdlim1 <- function(object, ...) {
     q97.5 = c(sapply(object$dlfun, function(x) {
       apply(x[iter_keep, ], 2, quantile, 0.975)
     })),
-    pr_gr0 = c(sapply(object$dlfun, function(x) {
+    pr_gr0 = c(sapply(object_raw$dlfun, function(x) {
       apply(x[iter_keep, ] > 0, 2, mean)
     }))
   )
@@ -193,7 +201,7 @@ summary.bdlim1 <- function(object, ...) {
     sd = apply(object$regcoef, 2, function(x) sd(x[iter_keep])),
     q2.5 = apply(object$regcoef, 2, function(x) quantile(x[iter_keep], 0.025)),
     q97.5 = apply(object$regcoef, 2, function(x) quantile(x[iter_keep], 0.975)),
-    pr_gr0 = apply(object$regcoef, 2, function(x) mean(x[iter_keep] > 0))
+    pr_gr0 = apply(object_raw$regcoef, 2, function(x) mean(x[iter_keep] > 0))
   )
   row.names(regcoef) <- NULL
   out$regcoef <- regcoef

@@ -17,6 +17,47 @@ print.summary.bdlim4 <- function(x, ...) {
   names(mc)[which.max(mc)] <- paste0("*", names(mc)[which.max(mc)], "*")
   print(mc)
 
+  print_summary_estimates(x)
+
+  cat("WAIC is ", x$WAIC[1, bestmodel], ".", sep = "")
+
+  cat(
+    "\n\nUse `plot(); for the summary.bdlim4 object to view estimated distributed lag functions. The `dlfun' object in the summary object contains estimates of the lag functions."
+  )
+
+  invisible(x)
+}
+
+
+#' Print Summary of bdlim1
+#'
+#' @param x An object of class summary.bdlim1.
+#' @param ... Not used.
+#'
+#' @return Assorted model output.
+#' @export
+#'
+
+print.summary.bdlim1 <- function(x, ...) {
+  cat("\nCall:\n")
+  print(x$call)
+
+  print_summary_estimates(x)
+
+  cat("WAIC is ", x$WAIC, ".", sep = "")
+
+  cat(
+    "\n\nUse `plot(); for the summary.bdlim1 object to view estimated distributed lag functions. The `dlfun' object in the summary object contains estimates of the lag functions."
+  )
+
+  invisible(x)
+}
+
+
+# Print the parts of a summary shared by summary.bdlim4 and summary.bdlim1:
+# estimates, sample size, residual SD and random effect SD.
+#' @noRd
+print_summary_estimates <- function(x) {
   if (x$family == "binomial") {
     cat(
       "\nParameter estimates from binomial models are exponentiated to be on the odds ratio (OR) scale."
@@ -59,9 +100,4 @@ print.summary.bdlim4 <- function(x, ...) {
       sep = ""
     )
   }
-  cat("WAIC is ", x$WAIC[1, bestmodel], ".", sep = "")
-
-  cat(
-    "\n\nUse `plot(); for the summary.bdlim4 object to view estimated distributed lag functions. The `dlfun' object in the summary object contains estimates of the lag functions."
-  )
 }
