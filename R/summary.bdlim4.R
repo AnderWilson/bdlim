@@ -95,7 +95,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
       name = "sigma",
       mean = mean(object$sigma[iter_keep]),
       median = median(object$sigma[iter_keep]),
-      sd = median(object$sigma[iter_keep]),
+      sd = sd(object$sigma[iter_keep]),
       q2.5 = quantile(object$sigma[iter_keep], 0.025),
       q97.5 = quantile(object$sigma[iter_keep], 0.975)
     )
@@ -109,7 +109,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
       name = "REsd",
       mean = mean(object$REsd[iter_keep]),
       median = median(object$REsd[iter_keep]),
-      sd = median(object$REsd[iter_keep]),
+      sd = sd(object$REsd[iter_keep]),
       q2.5 = quantile(object$REsd[iter_keep], 0.025),
       q97.5 = quantile(object$REsd[iter_keep], 0.975)
     )
@@ -212,7 +212,7 @@ summary.bdlim1 <- function(object, ...) {
       name = "sigma",
       mean = mean(object$sigma[iter_keep]),
       median = median(object$sigma[iter_keep]),
-      sd = median(object$sigma[iter_keep]),
+      sd = sd(object$sigma[iter_keep]),
       q2.5 = quantile(object$sigma[iter_keep], 0.025),
       q97.5 = quantile(object$sigma[iter_keep], 0.975)
     )
@@ -226,7 +226,7 @@ summary.bdlim1 <- function(object, ...) {
       name = "REsd",
       mean = mean(object$REsd[iter_keep]),
       median = median(object$REsd[iter_keep]),
-      sd = median(object$REsd[iter_keep]),
+      sd = sd(object$REsd[iter_keep]),
       q2.5 = quantile(object$REsd[iter_keep], 0.025),
       q97.5 = quantile(object$REsd[iter_keep], 0.975)
     )
