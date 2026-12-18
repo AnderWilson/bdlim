@@ -1,7 +1,7 @@
 Package: bdlim
 Title: Bayesian Distributed Lag Interaction Models
 Version: 0.5.1
-Date: 2026-12-17
+Date: 2026-12-18
 Authors@R: c(person(given = "Ander",
                    family = "Wilson",
                     role = c("aut", "cre"),
