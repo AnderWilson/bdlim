@@ -34,8 +34,9 @@ bdlim4 <- function(
   family = "gaussian",
   progress = TRUE
 ) {
-  # make sure MCMC settings are valid
+  # make sure MCMC settings and df are valid
   check_mcmc_args(nits, nburn, nthin)
+  check_df(df, ncol(exposure))
 
   # make sure group is a factor variable
   # this is redundant with bdlim1 but makes the error message clearer to place here also

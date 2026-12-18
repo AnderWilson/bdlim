@@ -1,11 +1,14 @@
+# TRUE if x is a single, non-missing whole number.
+#' @noRd
+is_whole <- function(x) {
+  is.numeric(x) && length(x) == 1 && !is.na(x) && x == round(x)
+}
+
+
 # Check MCMC iteration settings shared by bdlim1, bdlim1_logistic and bdlim4.
 # Stops with a clear message before any MCMC is run.
 #' @noRd
 check_mcmc_args <- function(nits, nburn, nthin) {
-  is_whole <- function(x) {
-    is.numeric(x) && length(x) == 1 && !is.na(x) && x == round(x)
-  }
-
   if (!is_whole(nits) || nits < 1) {
     stop("nits must be a positive whole number.", call. = FALSE)
   }
@@ -67,6 +70,21 @@ check_covar_names <- function(covars) {
       "covars has duplicated column names: ",
       paste(unique(nm[duplicated(nm)]), collapse = ", "),
       ". Please rename them.",
+      call. = FALSE
+    )
+  }
+}
+
+
+# Check degrees of freedom for the weight function basis. The natural spline
+# basis with an intercept needs at least 2 df and at most one per exposure time.
+#' @noRd
+check_df <- function(df, n_times) {
+  if (!is_whole(df) || df < 2 || df > n_times) {
+    stop(
+      "df must be a whole number from 2 to the number of exposure times (",
+      n_times,
+      ").",
       call. = FALSE
     )
   }
