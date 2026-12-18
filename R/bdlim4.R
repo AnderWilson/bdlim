@@ -2,7 +2,7 @@
 #'
 #' @param y A vector of outcomes
 #' @param exposure A matrix of exposures with one row for each individual
-#' @param covars A matrix or data.frame of covariates This should not include the grouping factor (see group below). This may include factor variables.
+#' @param covars A matrix or data.frame of covariates, or NULL (the default) for no covariates. This should not include the grouping factor (see group below). This may include factor variables.
 #' @param group A vector of group memberships. This should be a factor variable.
 #' @param id An optional vector of individual IDs if there are repeated measures or other groupings that a random intercept should be included for. This must be a factor variable.
 #' @param df Degrees of freedom for the weight functions
@@ -23,7 +23,7 @@
 bdlim4 <- function(
   y,
   exposure,
-  covars,
+  covars = NULL,
   group,
   id = NULL,
   df,

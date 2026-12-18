@@ -2,7 +2,7 @@
 #'
 #' @param y A vector of outcomes
 #' @param exposure A matrix of exposures with one row for each individual
-#' @param covars A matrix or data.frame of covariates This should not include the grouping factor (see group below). This may include factor variables.
+#' @param covars A matrix or data.frame of covariates, or NULL (the default) for no covariates. This should not include the grouping factor (see group below). This may include factor variables.
 #' @param group A vector of group memberships. This should be a factor variable.
 #' @param id An optional vector of individual IDs if there are repeated measures or other groupings that a random intercept should be included for. This must be a factor variable.
 #' @param w_free Logical indicating if the weight functions are shared by all groups (FALSE) or group-specific (TRUE).
@@ -25,7 +25,7 @@
 bdlim1 <- function(
   y,
   exposure,
-  covars,
+  covars = NULL,
   group,
   id = NULL,
   w_free,
@@ -59,17 +59,27 @@ bdlim1 <- function(
   }
   exposure <- as.data.frame(exposure)
 
-  # make sure covariates have names
-  if (is.null(colnames(covars))) {
-    colnames(covars) <- paste0("covar", 1:ncol(covars))
+  # make sure covariates have names (covars = NULL means no covariates)
+  if (!is.null(covars)) {
+    # a single covariate given as a vector
+    if (is.null(dim(covars))) {
+      covars <- data.frame(covar1 = covars)
+    }
+    if (is.null(colnames(covars))) {
+      colnames(covars) <- paste0("covar", 1:ncol(covars))
+    }
+    covars <- as.data.frame(covars)
   }
-  covars <- as.data.frame(covars)
 
   # make design matrix for all data except exposures
   # sort by group to make help with MCMC.
   # remove observations with missing values
   # drop unused levels
-  alldata <- cbind(y, group, covars, exposure)
+  if (is.null(covars)) {
+    alldata <- cbind(y, group, exposure)
+  } else {
+    alldata <- cbind(y, group, covars, exposure)
+  }
   # carry id through na.omit so the random effect design stays aligned
   if (!is.null(id)) {
     if (!is.factor(id)) {
