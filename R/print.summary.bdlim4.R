@@ -60,7 +60,7 @@ print.summary.bdlim1 <- function(x, ...) {
 print_summary_estimates <- function(x) {
   if (x$family == "binomial") {
     cat(
-      "\nParameter estimates from binomial models are exponentiated to be on the odds ratio (OR) scale."
+      "\nParameter estimates from binomial models are on the log odds scale (log odds ratios for exposure effects). Use plot() to view the distributed lag function on the odds ratio scale."
     )
   }
 

@@ -16,6 +16,10 @@ Bug fixes:
 
 7) Fix models with a random intercept (`id`) and group-specific effects or weight functions (patterns bw, b and w). Previous versions confused group membership and random effect indicator variables in the design matrix.
 
+Changes:
+
+For binomial models, `summary()` now reports estimates on the log odds scale. `plot()` shows the distributed lag function on the odds ratio scale.
+
 
 
 # bdlim 0.5.0
