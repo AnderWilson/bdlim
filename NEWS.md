@@ -1,4 +1,4 @@
-# bdlim 0.5.1
+# bdlim 0.6.0
 
 Bug fixes:
 
