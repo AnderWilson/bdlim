@@ -89,3 +89,29 @@ check_df <- function(df, n_times) {
     )
   }
 }
+
+
+# Check that y, exposure, covars, group and id all have one entry per
+# observation. Without this, R silently recycles shorter inputs.
+#' @noRd
+check_lengths <- function(y, exposure, covars, group, id) {
+  n <- NROW(y)
+  sizes <- c(
+    exposure = NROW(exposure),
+    group = NROW(group),
+    covars = if (is.null(covars)) n else NROW(covars),
+    id = if (is.null(id)) n else NROW(id)
+  )
+  bad <- sizes != n
+  if (any(bad)) {
+    stop(
+      "y has length ",
+      n,
+      " but ",
+      paste0(names(sizes)[bad], " has ", sizes[bad], collapse = " and "),
+      ". y, exposure, group, covars and id must have one entry (row) per ",
+      "observation.",
+      call. = FALSE
+    )
+  }
+}

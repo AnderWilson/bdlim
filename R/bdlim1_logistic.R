@@ -38,6 +38,9 @@ bdlim1_logistic <- function(
   # make sure MCMC settings are valid
   check_mcmc_args(nits, nburn, nthin)
 
+  # make sure all inputs have one entry per observation
+  check_lengths(y, exposure, covars, group, id)
+
   # make sure outcome is binary
   check_binary_outcome(y)
 

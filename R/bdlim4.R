@@ -38,6 +38,9 @@ bdlim4 <- function(
   check_mcmc_args(nits, nburn, nthin)
   check_df(df, ncol(exposure))
 
+  # make sure all inputs have one entry per observation
+  check_lengths(y, exposure, covars, group, id)
+
   # make sure group is a factor variable
   # this is redundant with bdlim1 but makes the error message clearer to place here also
   if (!is.factor(group)) {

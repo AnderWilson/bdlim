@@ -39,6 +39,9 @@ bdlim1 <- function(
   # make sure MCMC settings are valid
   check_mcmc_args(nits, nburn, nthin)
 
+  # make sure all inputs have one entry per observation
+  check_lengths(y, exposure, covars, group, id)
+
   # make sure group is a factor variable
   if (!is.factor(group)) {
     stop("group must be a factor variable.")
