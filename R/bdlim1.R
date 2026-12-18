@@ -109,6 +109,22 @@ bdlim1 <- function(
     warning("Removing rows with missing values removed a level in the group")
   }
 
+  # if removing missing values left only one group, fit without modification
+  # (as for a single group) or stop if group-specific effects were requested
+  if (is.factor(alldata$.bdlim_group) && nlevels(alldata$.bdlim_group) < 2) {
+    if (w_free || b_free) {
+      stop(
+        "Only one group (",
+        levels(alldata$.bdlim_group),
+        ") remains after removing observations with missing values. ",
+        "Group-specific effects need at least 2 groups. Use w_free = FALSE ",
+        "and b_free = FALSE, or check for missing values.",
+        call. = FALSE
+      )
+    }
+    alldata$.bdlim_group <- 1
+  }
+
   # ADD random effect matrix here
   if (!is.null(id)) {
     # id for rows kept after removing missing values

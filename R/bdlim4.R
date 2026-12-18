@@ -14,6 +14,7 @@
 #' @param progress Logical indicating if a progress bar should be shown during MCMC iterations for each model. Default is TRUE. Ignored when parallel = TRUE.
 #'
 #' @importFrom parallel makeCluster stopCluster clusterExport parLapply detectCores clusterSetRNGStream
+#' @importFrom stats complete.cases
 #'
 #' @return A list of results from each different pattern of modification and model comparison metrics
 #' @export
@@ -52,6 +53,23 @@ bdlim4 <- function(
     stop(
       "bdlim4 requires at least 2 groups. For a single group, use bdlim1() ",
       "(or bdlim1_logistic() for binomial outcomes) with w_free = FALSE and ",
+      "b_free = FALSE."
+    )
+  }
+
+  # bdlim4 also needs 2+ groups among observations without missing values
+  complete <- complete.cases(y, exposure, group)
+  if (!is.null(covars)) {
+    complete <- complete & complete.cases(covars)
+  }
+  if (!is.null(id)) {
+    complete <- complete & complete.cases(id)
+  }
+  if (length(unique(group[complete])) < 2) {
+    stop(
+      "Only one group remains after removing observations with missing ",
+      "values. bdlim4 requires at least 2 groups. Check for missing values, ",
+      "or use bdlim1() (or bdlim1_logistic()) with w_free = FALSE and ",
       "b_free = FALSE."
     )
   }
