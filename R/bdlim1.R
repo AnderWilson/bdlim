@@ -54,10 +54,10 @@ bdlim1 <- function(
   }
 
   # make sure exposure is a data.frame
-  if (is.null(colnames(exposure))) {
-    colnames(exposure) <- paste0("exposure", 1:ncol(exposure))
-  }
+  # exposure names are not used in the output, so use internal names that
+  # cannot clash with covariate names
   exposure <- as.data.frame(exposure)
+  colnames(exposure) <- paste0(".bdlim_exposure", seq_len(ncol(exposure)))
 
   # make sure covariates have names (covars = NULL means no covariates)
   if (!is.null(covars)) {
@@ -70,16 +70,19 @@ bdlim1 <- function(
     }
     covars <- as.data.frame(covars)
   }
+  check_covar_names(covars)
 
   # make design matrix for all data except exposures
   # sort by group to make help with MCMC.
   # remove observations with missing values
   # drop unused levels
-  if (is.null(covars)) {
-    alldata <- cbind(y, group, exposure)
-  } else {
-    alldata <- cbind(y, group, covars, exposure)
+  # internal names for the outcome and group so covariates named y or group
+  # do not clash
+  alldata <- data.frame(.bdlim_y = y, .bdlim_group = group)
+  if (!is.null(covars)) {
+    alldata <- cbind(alldata, covars)
   }
+  alldata <- cbind(alldata, exposure)
   # carry id through na.omit so the random effect design stays aligned
   if (!is.null(id)) {
     if (!is.factor(id)) {
@@ -99,7 +102,7 @@ bdlim1 <- function(
 
   # compare to levels used in the input so pre-existing unused levels do not trigger this
   # (group is numeric, not a factor, in the single group case)
-  if (is.factor(group) && nlevels(droplevels(group)) != nlevels(alldata$group)) {
+  if (is.factor(group) && nlevels(droplevels(group)) != nlevels(alldata$.bdlim_group)) {
     warning("Removing rows with missing values removed a level in the group")
   }
 
@@ -119,9 +122,9 @@ bdlim1 <- function(
 
   # dimensions
   n <- nrow(alldata)
-  n_groups <- length(unique(alldata$group))
+  n_groups <- length(unique(alldata$.bdlim_group))
   if (n_groups > 1) {
-    names_groups <- levels(alldata$group)
+    names_groups <- levels(alldata$.bdlim_group)
   } else {
     names_groups <- "all"
   }
@@ -129,7 +132,7 @@ bdlim1 <- function(
   n_times <- ncol(exposure)
 
   # design matrix for covariates and main effects of group
-  mm <- model.matrix(y ~ . - 1, data = alldata)
+  mm <- model.matrix(.bdlim_y ~ . - 1, data = alldata)
 
   # add random effects
   if (REmodel) {
@@ -143,7 +146,7 @@ bdlim1 <- function(
   exposure <- mm[, c(ncol(mm) + 1 - c(ncol(exposure):1))]
 
   # outcome with na removed
-  y <- alldata[, "y"]
+  y <- alldata[, ".bdlim_y"]
 
   # basis for weights
   basis <- makebasis(exposure, df = df)

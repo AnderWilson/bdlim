@@ -45,3 +45,29 @@ check_binary_outcome <- function(y) {
     stop("For binomial models, y must contain both 0 and 1.", call. = FALSE)
   }
 }
+
+
+# Check covariate names. The outcome, group, exposures and id use internal
+# names starting with ".bdlim_", so covariates cannot use that prefix.
+#' @noRd
+check_covar_names <- function(covars) {
+  if (is.null(covars)) {
+    return(invisible(NULL))
+  }
+  nm <- colnames(covars)
+  if (any(startsWith(nm, ".bdlim_"))) {
+    stop(
+      "covars cannot have column names starting with '.bdlim_'. ",
+      "Please rename them.",
+      call. = FALSE
+    )
+  }
+  if (anyDuplicated(nm)) {
+    stop(
+      "covars has duplicated column names: ",
+      paste(unique(nm[duplicated(nm)]), collapse = ", "),
+      ". Please rename them.",
+      call. = FALSE
+    )
+  }
+}
