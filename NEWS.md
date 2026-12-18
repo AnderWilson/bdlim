@@ -10,16 +10,15 @@ Bug fixes:
 
 4) Fix bug in sd calculation in `summary()`.
 
-5) For binomial models, `pr_gr0` in summaries is now the posterior probability that the odds ratio is greater than 1. 
+5) Fix WAIC for `bdlim1_logistic()` and `bdlim4(family = "binomial")`. Binomial WAIC comparisons from earlier versions should be rerun.
 
-6) Fix WAIC for `bdlim1_logistic()` and `bdlim4(family = "binomial")`. Binomial WAIC comparisons from earlier versions should be rerun.
-
-7) Fix models with a random intercept (`id`) and group-specific effects or weight functions (patterns bw, b and w). Previous versions confused group membership and random effect indicator variables in the design matrix.
+6) Fix models with a random intercept (`id`) and group-specific effects or weight functions (patterns bw, b and w). Previous versions confused group membership and random effect indicator variables in the design matrix.
 
 Changes:
 
 For binomial models, `summary()` now reports estimates on the log odds scale. `plot()` shows the distributed lag function on the odds ratio scale.
 
+Improve checking of inputs and messages throughout the package.
 
 
 # bdlim 0.5.0
