@@ -16,4 +16,4 @@ BugReports: https://github.com/anderwilson/bdlim/issues/
 URL: https://anderwilson.github.io/bdlim/, https://github.com/AnderWilson/bdlim/
 Depends: R (>= 2.10)
 LazyData: true
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1
