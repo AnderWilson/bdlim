@@ -14,7 +14,7 @@
 \item{...}{Other arguments}
 }
 \value{
-An object of class summary.bdlim4.
+An object of class summary.bdlim4. Column pr_gr0 is the posterior probability that the parameter is greater than 0. For binomial models, estimates are on the log odds scale (log odds ratios for the exposure effects), so pr_gr0 is the posterior probability that the odds ratio is greater than 1. Use plot() to view the distributed lag function on the odds ratio scale.
 }
 \description{
 Summary for bdlim4
@@ -30,7 +30,7 @@ fit_sex <- bdlim4(
                                       "EstMonthConcept","EstYearConcept")],
   group = as.factor(sbd_bdlim$ChildSex),
   df = 5,
-  nits = 5000,
+  nits = 800, # use more iterations (e.g., nits = 10000) in practice
   parallel = FALSE
 )
 

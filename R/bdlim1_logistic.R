@@ -2,7 +2,7 @@
 #'
 #' @param y A vector of binary outcomes
 #' @param exposure A matrix of exposures with one row for each individual
-#' @param covars A matrix or data.frame of covariates This should not include the grouping factor (see group below). This may include factor variables.
+#' @param covars A matrix or data.frame of covariates, or NULL (the default) for no covariates. This should not include the grouping factor (see group below). This may include factor variables.
 #' @param group A vector of group memberships. This should be a factor variable.
 #' @param id An optional vector of individual IDs if there are repeated measures or other groupings that a random intercept should be included for. This must be a factor variable.
 #' @param w_free Logical indicating if the weight functions are shared by all groups (FALSE) or group-specific (TRUE).
@@ -24,7 +24,7 @@
 bdlim1_logistic <- function(
   y,
   exposure,
-  covars,
+  covars = NULL,
   group,
   id = NULL,
   w_free,
@@ -35,6 +35,15 @@ bdlim1_logistic <- function(
   nthin = 1,
   progress = TRUE
 ) {
+  # make sure MCMC settings are valid
+  check_mcmc_args(nits, nburn, nthin)
+
+  # make sure all inputs have one entry per observation
+  check_lengths(y, exposure, covars, group, id)
+
+  # make sure outcome is binary
+  check_binary_outcome(y)
+
   # make sure group is a factor variable
   if (!is.factor(group)) {
     stop("group must be a factor variable.")
@@ -50,36 +59,79 @@ bdlim1_logistic <- function(
   }
 
   # make sure exposure is a data.frame
-  if (is.null(colnames(exposure))) {
-    colnames(exposure) <- paste0("exposure", 1:ncol(exposure))
-  }
+  # exposure names are not used in the output, so use internal names that
+  # cannot clash with covariate names
   exposure <- as.data.frame(exposure)
+  colnames(exposure) <- paste0(".bdlim_exposure", seq_len(ncol(exposure)))
 
-  # make sure covariates have names
-  if (is.null(colnames(covars))) {
-    colnames(covars) <- paste0("covar", 1:ncol(covars))
+  # make sure covariates have names (covars = NULL means no covariates)
+  if (!is.null(covars)) {
+    # a single covariate given as a vector
+    if (is.null(dim(covars))) {
+      covars <- data.frame(covar1 = covars)
+    }
+    if (is.null(colnames(covars))) {
+      colnames(covars) <- paste0("covar", 1:ncol(covars))
+    }
+    covars <- as.data.frame(covars)
   }
-  covars <- as.data.frame(covars)
+  check_covar_names(covars)
 
   # make design matrix for all data except exposures
   # sort by group to make help with MCMC.
   # remove observations with missing values
   # drop unused levels
-  alldata <- droplevels(na.omit(cbind(y, group, covars, exposure), group))
-  if (length(y) < nrow(alldata)) {
+  # internal names for the outcome and group so covariates named y or group
+  # do not clash
+  alldata <- data.frame(.bdlim_y = y, .bdlim_group = group)
+  if (!is.null(covars)) {
+    alldata <- cbind(alldata, covars)
+  }
+  alldata <- cbind(alldata, exposure)
+  # carry id through na.omit so the random effect design stays aligned
+  if (!is.null(id)) {
+    if (!is.factor(id)) {
+      stop("id must be a factor variable.")
+    }
+    alldata$.bdlim_id <- id
+  }
+  alldata <- droplevels(na.omit(alldata))
+  if (length(y) > nrow(alldata)) {
     warning(
-      "Dropped",
+      "Dropped ",
       length(y) - nrow(alldata),
-      "observations with missing values."
+      " observations with missing values.",
+      call. = FALSE
     )
   }
 
-  if (length(levels(group)) != length(levels(alldata$group))) {
+  # compare to levels used in the input so pre-existing unused levels do not trigger this
+  # (group is numeric, not a factor, in the single group case)
+  if (is.factor(group) && nlevels(droplevels(group)) != nlevels(alldata$.bdlim_group)) {
     warning("Removing rows with missing values removed a level in the group")
+  }
+
+  # if removing missing values left only one group, fit without modification
+  # (as for a single group) or stop if group-specific effects were requested
+  if (is.factor(alldata$.bdlim_group) && nlevels(alldata$.bdlim_group) < 2) {
+    if (w_free || b_free) {
+      stop(
+        "Only one group (",
+        levels(alldata$.bdlim_group),
+        ") remains after removing observations with missing values. ",
+        "Group-specific effects need at least 2 groups. Use w_free = FALSE ",
+        "and b_free = FALSE, or check for missing values.",
+        call. = FALSE
+      )
+    }
+    alldata$.bdlim_group <- 1
   }
 
   # ADD random effect matrix here
   if (!is.null(id)) {
+    # id for rows kept after removing missing values
+    id <- droplevels(alldata$.bdlim_id)
+    alldata$.bdlim_id <- NULL
     RE <- model.matrix(~ id - 1)
     RElocation <- 1:ncol(RE)
     REmodel <- TRUE
@@ -91,16 +143,16 @@ bdlim1_logistic <- function(
 
   # dimensions
   n <- nrow(alldata)
-  n_groups <- length(unique(alldata$group))
+  n_groups <- length(unique(alldata$.bdlim_group))
   if (n_groups > 1) {
-    names_groups <- levels(alldata$group)
+    names_groups <- levels(alldata$.bdlim_group)
   } else {
     names_groups <- "all"
   }
   n_times <- ncol(exposure)
 
   # design matrix for covariates and main effects of group
-  mm <- model.matrix(y ~ . - 1, data = alldata)
+  mm <- model.matrix(.bdlim_y ~ . - 1, data = alldata)
 
   # add random effects
   if (REmodel) {
@@ -112,6 +164,9 @@ bdlim1_logistic <- function(
 
   # exposure matrix
   exposure <- mm[, c(ncol(mm) + 1 - c(ncol(exposure):1))]
+
+  # outcome with na removed
+  y <- alldata[, ".bdlim_y"]
 
   # basis for weights
   basis <- makebasis(exposure, df = df)
@@ -140,7 +195,8 @@ bdlim1_logistic <- function(
 
   # design matrix for weighted exposures
   if (b_free) {
-    Edesign <- design[, 1:n_groups]
+    # group indicator columns come after any random effect columns
+    Edesign <- design[, nRE + 1:n_groups]
     colnames(Edesign) <- paste0("E", names_groups)
   } else {
     Edesign <- matrix(1, n, 1)
@@ -156,7 +212,7 @@ bdlim1_logistic <- function(
   w_group_ids <- list()
   if (w_free) {
     for (j in 1:n_groups) {
-      w_group_ids[[j]] <- which(design[, j] == 1)
+      w_group_ids[[j]] <- which(design[, nRE + j] == 1)
     }
   } else {
     w_group_ids[[1]] <- 1:n
@@ -181,7 +237,7 @@ bdlim1_logistic <- function(
   # initiate progress bar
   if (progress) {
     message(
-      "Start MCMC for bdlim1 with w_free=",
+      "Start MCMC for bdlim1_logistic with w_free=",
       w_free,
       " and b_free=",
       b_free,
@@ -255,23 +311,6 @@ bdlim1_logistic <- function(
 
       # update theta (w and design are already updated)
       theta[j, ] <- theta_prop
-
-      # update progress bar
-      if (progress) {
-        setTxtProgressBar(progress_bar, value = i)
-      }
-    } # end MCMC loop
-
-    # close progress bar
-    if (progress) {
-      close(progress_bar)
-      message(
-        "End MCMC for bdlim1 with w_free=",
-        w_free,
-        " and b_free=",
-        b_free,
-        "."
-      )
     }
 
     # save values
@@ -287,18 +326,38 @@ bdlim1_logistic <- function(
     ))
 
     if (i %in% iter_keep) {
-      ll_all_keep[, which(iter_keep == i)] <- sum(dbinom(
+      ll_all_keep[, which(iter_keep == i)] <- dbinom(
         y,
         1,
         1 / (1 + exp(-pred_mean_model_scale)),
         log = TRUE
-      ))
+      )
     }
+
+    # update progress bar
+    if (progress) {
+      setTxtProgressBar(progress_bar, value = i)
+    }
+  } # end MCMC loop
+
+  # close progress bar
+  if (progress) {
+    close(progress_bar)
+    message(
+      "End MCMC for bdlim1_logistic with w_free=",
+      w_free,
+      " and b_free=",
+      b_free,
+      "."
+    )
   }
 
   # format
   colnames(regcoef_keep) <- colnames(design)
-  colnames(regcoef_keep)[1:n_groups] <- paste0("intercept", names_groups)
+  colnames(regcoef_keep)[nRE + 1:n_groups] <- paste0(
+    "intercept",
+    names_groups
+  )
   colnames(w_keep) <- paste0(
     "w_",
     rep(names_groups, each = n_times),
@@ -335,9 +394,6 @@ bdlim1_logistic <- function(
     nthin = nthin,
     REmodel = REmodel,
     family = "binomial",
-    nits = nits,
-    nburn = nburn,
-    nthin = nthin,
     call = match.call()
   )
 

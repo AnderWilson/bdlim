@@ -7,7 +7,7 @@
 bdlim1(
   y,
   exposure,
-  covars,
+  covars = NULL,
   group,
   id = NULL,
   w_free,
@@ -24,7 +24,7 @@ bdlim1(
 
 \item{exposure}{A matrix of exposures with one row for each individual}
 
-\item{covars}{A matrix or data.frame of covariates This should not include the grouping factor (see group below). This may include factor variables.}
+\item{covars}{A matrix or data.frame of covariates, or NULL (the default) for no covariates. This should not include the grouping factor (see group below). This may include factor variables.}
 
 \item{group}{A vector of group memberships. This should be a factor variable.}
 
@@ -63,7 +63,7 @@ fit_sex <- bdlim1(
   w_free = TRUE,
   b_free = TRUE,
   df = 5,
-  nits = 5000
+  nits = 800 # use more iterations (e.g., nits = 10000) in practice
 )
 
 # show model fit results
@@ -90,7 +90,7 @@ fit_onegroup <- bdlim1(
   w_free = FALSE,
   b_free = FALSE,
   df = 5,
-  nits = 5000
+  nits = 800 # use more iterations (e.g., nits = 10000) in practice
 )
 
 # show model fit results

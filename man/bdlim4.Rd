@@ -7,7 +7,7 @@
 bdlim4(
   y,
   exposure,
-  covars,
+  covars = NULL,
   group,
   id = NULL,
   df,
@@ -15,7 +15,8 @@ bdlim4(
   nburn = round(nits/2),
   nthin = 1,
   parallel = FALSE,
-  family = "gaussian"
+  family = "gaussian",
+  progress = TRUE
 )
 }
 \arguments{
@@ -23,7 +24,7 @@ bdlim4(
 
 \item{exposure}{A matrix of exposures with one row for each individual}
 
-\item{covars}{A matrix or data.frame of covariates This should not include the grouping factor (see group below). This may include factor variables.}
+\item{covars}{A matrix or data.frame of covariates, or NULL (the default) for no covariates. This should not include the grouping factor (see group below). This may include factor variables.}
 
 \item{group}{A vector of group memberships. This should be a factor variable.}
 
@@ -40,9 +41,11 @@ bdlim4(
 \item{parallel}{Logical to use parallel computing for 4 models. If TRUE then the min of 4 and number of cores available will be used.}
 
 \item{family}{Family of model to be used. Supported options are "gaussian" for a normal/Gaussian linear model and "binomial" for a logistic model.}
+
+\item{progress}{Logical indicating if a progress bar should be shown during MCMC iterations for each model. Default is TRUE. Ignored when parallel = TRUE.}
 }
 \value{
-A list of results from each different pattern of modification and model compassion metrics
+A list of results from each different pattern of modification and model comparison metrics
 }
 \description{
 Fit the BDLIM model with all 4 patterns of modification
@@ -58,7 +61,7 @@ fit_sex <- bdlim4(
                                    "EstMonthConcept","EstYearConcept")],
   group = as.factor(sbd_bdlim$ChildSex),
   df = 5,
-  nits = 5000,
+  nits = 800, # use more iterations (e.g., nits = 10000) in practice
   parallel = FALSE
 )
 

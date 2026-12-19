@@ -1,3 +1,26 @@
+# bdlim 0.6.0
+
+Bug fixes:
+
+1) `bdlim1()`, `bdlim1_logistic()` and `bdlim4()` have bug fixes to handle missing data in the outcome, exposures, covariates or `id`. This avoids situations where the model previously failed. It accounts for unused levels in `group` and includes more checks of inputs.
+
+2) Fix bug in progress bar display.
+
+3) `summary()` now works on `bdlim1_logistic()` fits.
+
+4) Fix bug in sd calculation in `summary()`.
+
+5) Fix WAIC for `bdlim1_logistic()` and `bdlim4(family = "binomial")`. Binomial WAIC comparisons from earlier versions should be rerun.
+
+6) Fix models with a random intercept (`id`) and group-specific effects or weight functions (patterns bw, b and w). Previous versions confused group membership and random effect indicator variables in the design matrix.
+
+Changes:
+
+For binomial models, `summary()` now reports estimates on the log odds scale. `plot()` shows the distributed lag function on the odds ratio scale.
+
+Improve checking of inputs and messages throughout the package.
+
+
 # bdlim 0.5.0
 
 Minor updates to allow for summary and plot.summary functions to work with bdlim1 objects. Now the bdlim1 model can be run to fit a single modification pattern and the same summary and plot functions apply.

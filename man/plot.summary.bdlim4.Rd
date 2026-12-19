@@ -17,6 +17,11 @@ An ggplot2 figure.
 \description{
 Plot for Summary of BDLIM
 }
+\details{
+For binomial models the summary is on the log odds scale. The plot
+exponentiates the posterior mean and 95\% interval of the distributed lag
+function so it is shown on the odds ratio scale.
+}
 \examples{
 \donttest{
 
@@ -28,7 +33,7 @@ fit_sex <- bdlim4(
                                       "EstMonthConcept","EstYearConcept")],
   group = as.factor(sbd_bdlim$ChildSex),
   df = 5,
-  nits = 5000,
+  nits = 800, # use more iterations (e.g., nits = 10000) in practice
   parallel = FALSE
 )
 

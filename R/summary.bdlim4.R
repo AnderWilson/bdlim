@@ -6,7 +6,7 @@
 #'
 #' @importFrom stats median quantile
 #'
-#' @return An object of class summary.bdlim4.
+#' @return An object of class summary.bdlim4. Column pr_gr0 is the posterior probability that the parameter is greater than 0. For binomial models, estimates are on the log odds scale (log odds ratios for the exposure effects), so pr_gr0 is the posterior probability that the odds ratio is greater than 1. Use plot() to view the distributed lag function on the odds ratio scale.
 #' @export
 #'
 #' @example inst/examples/summary_example.R
@@ -28,13 +28,6 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
 
   # limit to selected model
   object <- object[[paste0("fit_", model)]]
-
-  #OR scale for binomial
-  if (object$family == "binomial") {
-    object$ce <- lapply(object$ce, exp)
-    object$dlfun <- lapply(object$dlfun, exp)
-    object$regcoef <- exp(object$regcoef)
-  }
 
   # summarize cumulative effect
   ce <- data.frame(
@@ -91,7 +84,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
       name = "sigma",
       mean = mean(object$sigma[iter_keep]),
       median = median(object$sigma[iter_keep]),
-      sd = median(object$sigma[iter_keep]),
+      sd = sd(object$sigma[iter_keep]),
       q2.5 = quantile(object$sigma[iter_keep], 0.025),
       q97.5 = quantile(object$sigma[iter_keep], 0.975)
     )
@@ -105,7 +98,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
       name = "REsd",
       mean = mean(object$REsd[iter_keep]),
       median = median(object$REsd[iter_keep]),
-      sd = median(object$REsd[iter_keep]),
+      sd = sd(object$REsd[iter_keep]),
       q2.5 = quantile(object$REsd[iter_keep], 0.025),
       q97.5 = quantile(object$REsd[iter_keep], 0.975)
     )
@@ -133,7 +126,7 @@ summary.bdlim4 <- function(object, model = NULL, ...) {
 #'
 #' @importFrom stats median quantile
 #'
-#' @return An object of class summary.bdlim1.
+#' @return An object of class summary.bdlim1. Column pr_gr0 is the posterior probability that the parameter is greater than 0. For binomial models, estimates are on the log odds scale (log odds ratios for the exposure effects), so pr_gr0 is the posterior probability that the odds ratio is greater than 1. Use plot() to view the distributed lag function on the odds ratio scale.
 #' @export
 #'
 
@@ -141,13 +134,6 @@ summary.bdlim1 <- function(object, ...) {
   iter_keep <- seq(object$nburn + 1, object$nits, by = object$nthin)
 
   out <- list(WAIC = object$WAIC$WAIC, call = object$call)
-
-  #OR scale for binomial
-  if (object$family == "binomial") {
-    object$ce <- exp(object$ce)
-    object$dlfun <- exp(object$dlfun)
-    object$regcoef <- exp(object$regcoef)
-  }
 
   # summarize cumulative effect
   ce <- data.frame(
@@ -204,7 +190,7 @@ summary.bdlim1 <- function(object, ...) {
       name = "sigma",
       mean = mean(object$sigma[iter_keep]),
       median = median(object$sigma[iter_keep]),
-      sd = median(object$sigma[iter_keep]),
+      sd = sd(object$sigma[iter_keep]),
       q2.5 = quantile(object$sigma[iter_keep], 0.025),
       q97.5 = quantile(object$sigma[iter_keep], 0.975)
     )
@@ -218,7 +204,7 @@ summary.bdlim1 <- function(object, ...) {
       name = "REsd",
       mean = mean(object$REsd[iter_keep]),
       median = median(object$REsd[iter_keep]),
-      sd = median(object$REsd[iter_keep]),
+      sd = sd(object$REsd[iter_keep]),
       q2.5 = quantile(object$REsd[iter_keep], 0.025),
       q97.5 = quantile(object$REsd[iter_keep], 0.975)
     )

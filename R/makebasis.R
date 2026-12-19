@@ -13,6 +13,9 @@
 #'   B <- makebasis(sbd_bdlim[,paste0("pm25_",1:37)], df=4)
 
 makebasis <- function(exposure, df) {
+  # make sure df is valid for the number of exposure times
+  check_df(df, ncol(exposure))
+
   # make ns basis
   Bns <- ns(seq(1, ncol(exposure)), df = df, intercept = TRUE)
 
